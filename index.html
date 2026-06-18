@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strong Pump - Programa de Treino</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f12;
+    --card: #18191c;
+    --yellow: #F5C518;
+    --yellow-dim: rgba(245,197,24,0.12);
+    --text: #f0ece6;
+    --muted: #8a8d93;
+    --border: #2a2c30;
+    --mob-bg: #1a1c1f;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { background: var(--bg); color: var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; padding-bottom:40px; }
+
+  .top-hero {
+    background: var(--bg);
+    padding: 28px 20px 16px;
+    border-bottom: 4px solid var(--yellow);
+  }
+  .top-hero .brand {
+    font-family:'Anton',sans-serif;
+    font-size: 38px;
+    letter-spacing: 1px;
+    line-height: 0.9;
+  }
+  .top-hero .brand span { color: var(--yellow); }
+  .top-hero .sub { font-size:12px; color:var(--muted); margin-top:8px; }
+
+  .week-nav {
+    display:flex;
+    gap:8px;
+    padding: 14px 16px;
+    overflow-x:auto;
+    background: var(--bg);
+    position: sticky;
+    top:0;
+    z-index:10;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-btn {
+    flex-shrink:0;
+    background: var(--card);
+    border:1px solid var(--border);
+    color: var(--muted);
+    font-family:'Anton',sans-serif;
+    font-size:15px;
+    letter-spacing:0.5px;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .nav-btn.active {
+    background: var(--yellow);
+    color: #0d0f12;
+    border-color: var(--yellow);
+  }
+
+  .week-section { display:none; padding: 18px 16px 0; }
+  .week-section.active { display:block; }
+
+  .week-hero { display:flex; align-items:baseline; gap:10px; margin-bottom:16px; }
+  .week-label { font-size:11px; letter-spacing:3px; color:var(--muted); font-weight:600; }
+  .week-title { font-family:'Anton',sans-serif; font-size:30px; color:var(--yellow); letter-spacing:1px; }
+
+  .days-list { display:flex; flex-direction:column; gap:12px; }
+  .day-card { background:var(--card); border-radius:14px; border:1px solid var(--border); overflow:hidden; }
+  .day-header { display:flex; align-items:center; gap:12px; padding:15px 16px; cursor:pointer; user-select:none; }
+  .day-badge {
+    width:38px;height:38px;border-radius:9px;background:var(--yellow-dim);
+    border:1px solid rgba(245,197,24,0.35);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Anton',sans-serif;font-size:17px;color:var(--yellow);flex-shrink:0;
+  }
+  .day-info { flex:1; min-width:0; }
+  .day-title { font-family:'Anton',sans-serif; font-size:16px; letter-spacing:0.5px; }
+  .day-count { font-size:11px; color:var(--muted); margin-top:2px; }
+  .chevron { color:var(--muted); font-size:18px; transition:transform .2s; flex-shrink:0; }
+  .day-card.open .chevron { transform:rotate(90deg); }
+  .day-body { display:none; border-top:1px solid var(--border); }
+  .day-card.open .day-body { display:block; }
+
+  .section-label {
+    font-family:'Anton',sans-serif;
+    font-size:13px;
+    letter-spacing:1.5px;
+    color:var(--muted);
+    padding:12px 16px 8px;
+    background: var(--mob-bg);
+  }
+  .section-label.pump-label { color: var(--yellow); background: rgba(245,197,24,0.06); }
+
+  .ex-row {
+    display:flex; align-items:flex-start; gap:12px;
+    padding:12px 16px;
+    border-bottom:1px solid rgba(42,44,48,0.6);
+    text-decoration:none;
+  }
+  .ex-row:last-child { border-bottom:none; }
+  .ex-row:active { background: rgba(245,197,24,0.05); }
+  .ex-row.mob { background: var(--mob-bg); }
+
+  .ex-num {
+    width:24px;height:24px;border-radius:6px;
+    background:#22242a; border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0;margin-top:1px;
+  }
+  .ex-info { flex:1; min-width:0; }
+  .ex-name { font-size:14px; font-weight:600; color:var(--text); line-height:1.25; }
+  .ex-sets { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .ex-pause { font-size:11.5px; color:var(--yellow); font-weight:600; font-style:italic; margin-top:2px; }
+  .ex-rest { font-size:11px; color:#6b6e74; font-style:italic; margin-top:2px; }
+
+  .yt-btn {
+    width:32px;height:32px; background:var(--yellow); border-radius:8px;
+    display:flex;align-items:center;justify-content:center; flex-shrink:0;
+  }
+  .yt-btn svg { width:15px;height:15px; }
+
+  .pump-block { border-bottom: 2px solid var(--border); }
+  .pump-block:last-child { border-bottom:none; }
+  .block-note {
+    font-size:10.5px; color:#9a8a3e; padding:6px 16px 12px;
+    font-style:italic; line-height:1.4;
+  }
+
+  .obs-box {
+    margin: 18px 0 24px;
+    background: var(--card);
+    border:1px solid var(--border);
+    border-left: 4px solid var(--yellow);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .obs-title {
+    font-family:'Anton',sans-serif; font-size:13px; letter-spacing:1px;
+    color: var(--yellow); margin-bottom:8px;
+  }
+  .obs-box p { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:6px; }
+  .obs-box p:last-child { margin-bottom:0; }
+
+  .footer-brand {
+    text-align:center; padding: 24px 16px 8px;
+    font-family:'Anton',sans-serif; font-size:13px; color:var(--muted); letter-spacing:1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-hero">
+  <div class="brand">STRONG <span>PUMP</span></div>
+  <div class="sub">Toque no exercicio para ver o video · 5 semanas · 5 treinos por semana</div>
+</div>
+
+<div class="week-nav"><button class="nav-btn" data-week="A1" onclick="showWeek('A1')">A1</button><button class="nav-btn" data-week="A2" onclick="showWeek('A2')">A2</button><button class="nav-btn" data-week="A3" onclick="showWeek('A3')">A3</button><button class="nav-btn" data-week="A4" onclick="showWeek('A4')">A4</button><button class="nav-btn" data-week="A5" onclick="showWeek('A5')">A5</button></div>
+
+
+    <section class="week-section" id="week-A1">
+      <div class="week-hero">
+        <div class="week-label">SEMANA</div>
+        <div class="week-title">A1</div>
+      </div>
+      <div class="days-list">
+        
+    <div class="day-card" data-day="A1-A">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">A</div>
+        <div class="day-info">
+          <div class="day-title">TREINO A (SUP/POS)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/MtCcWm27lGE" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Doorway Lat Stretch</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/euKIKmYKDhk" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Prone W</div><div class="ex-sets">2x 8-10</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/5PHQNv68gNE" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Pull Down</div>
+            <div class="ex-sets">3-4x 10-12</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=H7saT5WoTPY&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=51" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Bent Over Row</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[4 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/eLBelPBnqdc" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">DB unilateral crossbody row</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=NjFfrS_w2wk&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=70" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">BB skull crushers</div>
+            <div class="ex-sets">3-4x 10-12</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A1-B">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">B</div>
+        <div class="day-info">
+          <div class="day-title">TREINO B (INFERIOR/POS)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GQQeqBRZLy4" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Prone Lying Lumbar Rotations</div><div class="ex-sets">2x 4-6/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/watch?v=_dqJu7xJmxw&list=PLC_pE183fpA1B9K7SYc3r2h_0ldwIEC9o&index=12" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Squat to Stand</div><div class="ex-sets">2x 6-8</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/qs6oumI3ypQ" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Lateral Walk</div>
+            <div class="ex-sets">3-4x 12-15 passos/lado</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=nnAGX-q_h1E&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=60" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Back Rack Reverse Lunges</div>
+            <div class="ex-sets">3-4x 4-6 reps/lado</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/xDZc_WzzCDo" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Good mornings</div>
+            <div class="ex-sets">3-4x 10-12</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=G-ceDp23BUs&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=44" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Bulgarian Squats</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            <div class="ex-pause">[4 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A1-C">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">C</div>
+        <div class="day-info">
+          <div class="day-title">TREINO C (OMBROS/CORE)</div>
+          <div class="day-count">7 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GfzCjmrWsgw" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Foam Roller Thoracic Extensions</div><div class="ex-sets">2x 8-10/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/KTqdGbOwrsQ" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Shoulder Swimmer</div><div class="ex-sets">2x 10-12</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/BzU1PSxXQMk" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">DB Front + Lateral Raises</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            <div class="ex-pause">(Obs: 1 front +1 lateral: 1 rep)</div>
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/jyorsBafiQ0" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">Rower Sit Ups</div>
+            <div class="ex-sets">3-4x 12-15</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=xZmlz0Q8Uug&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=38" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Seated BB Shoulder Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">4 seg pause</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/x_rUKF5qx48" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Half Kneeling Unilateral KB Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/Pv7DeTMVRmQ" target="_blank">
+          <div class="ex-num">7</div>
+          <div class="ex-info">
+            <div class="ex-name">Plank Reach</div>
+            <div class="ex-sets">3-4x 12-16 (6-8/lado)</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A1-D">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">D</div>
+        <div class="day-info">
+          <div class="day-title">TREINO D (SUP/ANT)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://youtube.com/shorts/cTA173_zRdw?feature=share" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Open Book Arm Circles</div><div class="ex-sets">2x 8-10/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/ZE_t58SMvfk" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Scapula Push Ups</div><div class="ex-sets">2x 10-12</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/watch?v=lj6m72_-yJY&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=65" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">DB chest flyes</div>
+            <div class="ex-sets">3-4x 10-12</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=loflonAQ8F4&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=58" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Bench Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[4 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/TgSjxfrcZbc?feature=share" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Unilateral DB Bench Press</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://youtube.com/shorts/n0j9ZNwiOs0?feature=share" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Biceps Curls</div>
+            <div class="ex-sets">3-4x 12-15</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A1-E">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">E</div>
+        <div class="day-info">
+          <div class="day-title">TREINO E (INF/ANT)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GdxwHYUZuMI" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Heel Clicks</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/Iq_Na-zK1aM" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Dragon Motion</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/s1pmNlId654?feature=share" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Wall Sit</div>
+            <div class="ex-sets">15-20seg</div>
+            <div class="ex-pause">(usar carga se possivel)</div>
+            <div class="ex-rest">rest 30-60seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/AytlFza6OQg" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">Goblet Cyclist Squats</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">4 seg pause</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/lCU_xiS4jJM?feature=share" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Leg Extensions</div>
+            <div class="ex-sets">3-4x 12-15</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://youtube.com/shorts/E0DkBf_s_jY?feature=share" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Unilateral Poliquin Squats</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+      </div>
+      <div class="obs-box">
+        <div class="obs-title">OBSERVAÇÕES DO MESO CICLO:</div>
+        <p>Trabalhar com o método "PAUSE". O movimento principal do dia terá a regra de PAUSE na fase essencial do movimento;</p><p>A quantidade de seg em PAUSE e a quantidade de reps variarão de semana a semana;</p>
+      </div>
+    </section>
+    <section class="week-section" id="week-A2">
+      <div class="week-hero">
+        <div class="week-label">SEMANA</div>
+        <div class="week-title">A2</div>
+      </div>
+      <div class="days-list">
+        
+    <div class="day-card" data-day="A2-A">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">A</div>
+        <div class="day-info">
+          <div class="day-title">TREINO A (SUP/POS)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/MtCcWm27lGE" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Doorway Lat Stretch</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/euKIKmYKDhk" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Prone W</div><div class="ex-sets">2x 8-10</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/5PHQNv68gNE" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Pull Down</div>
+            <div class="ex-sets">3-4x 12-14</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=H7saT5WoTPY&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=51" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Bent Over Row</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">*3 seg pause</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar a mesma carga ou um pouco mais pesado em relação a semana 1)</div></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/eLBelPBnqdc" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">DB unilateral crossbody row</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=NjFfrS_w2wk&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=70" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">BB skull crushers</div>
+            <div class="ex-sets">3-4x 12-15</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A2-B">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">B</div>
+        <div class="day-info">
+          <div class="day-title">TREINO B (INFERIOR/POS)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GQQeqBRZLy4" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Prone Lying Lumbar Rotations</div><div class="ex-sets">2x 4-6/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/watch?v=_dqJu7xJmxw&list=PLC_pE183fpA1B9K7SYc3r2h_0ldwIEC9o&index=12" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Squat to Stand</div><div class="ex-sets">2x 6-8</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/qs6oumI3ypQ" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Lateral Walk</div>
+            <div class="ex-sets">15-18 passos/lado</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=nnAGX-q_h1E&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=60" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Back Rack Reverse Lunges</div>
+            <div class="ex-sets">3-4x 4-6/lado</div>
+            <div class="ex-pause">[4 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/xDZc_WzzCDo" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Good mornings</div>
+            <div class="ex-sets">3-4x 12-14</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=G-ceDp23BUs&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=44" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Bulgarian Squats</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            <div class="ex-pause">*3 seg pause</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar a mesma carga ou um pouco mais pesado em relação a semana 1)</div></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A2-C">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">C</div>
+        <div class="day-info">
+          <div class="day-title">TREINO C (OMBROS/CORE)</div>
+          <div class="day-count">7 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GfzCjmrWsgw" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Foam Roller Thoracic Extensions</div><div class="ex-sets">2x 8-10/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/KTqdGbOwrsQ" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Shoulder Swimmer</div><div class="ex-sets">2x 10-12</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/BzU1PSxXQMk" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">DB Front + Lateral Raises</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">(Obs: 1 front +1 lateral: 1 rep)</div>
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/jyorsBafiQ0" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">Rower Sit Ups</div>
+            <div class="ex-sets">3-4x 15-18</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=xZmlz0Q8Uug&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=38" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Seated BB Shoulder Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">*3 seg pause</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/x_rUKF5qx48" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Half Kneeling Unilateral KB Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/Pv7DeTMVRmQ" target="_blank">
+          <div class="ex-num">7</div>
+          <div class="ex-info">
+            <div class="ex-name">Plank Reach</div>
+            <div class="ex-sets">3-4x 16-20/lado</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A2-D">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">D</div>
+        <div class="day-info">
+          <div class="day-title">TREINO D (SUP/ANT)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://youtube.com/shorts/cTA173_zRdw?feature=share" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Open Book Arm Circles</div><div class="ex-sets">2x 8-10/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/ZE_t58SMvfk" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Scapula Push Ups</div><div class="ex-sets">2x 10-12</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/watch?v=lj6m72_-yJY&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=65" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">DB chest flyes</div>
+            <div class="ex-sets">3-4x 12-14</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=loflonAQ8F4&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=58" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Bench Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[4 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar a mesma carga ou um pouco mais pesado em relação a semana 1)</div></div><div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/TgSjxfrcZbc?feature=share" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Unilateral DB Bench Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://youtube.com/shorts/n0j9ZNwiOs0?feature=share" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Biceps Curls</div>
+            <div class="ex-sets">3-4x 15-18</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A2-E">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">E</div>
+        <div class="day-info">
+          <div class="day-title">TREINO E (INF/ANT)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GdxwHYUZuMI" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Heel Clicks</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/Iq_Na-zK1aM" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Dragon Motion</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/s1pmNlId654?feature=share" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Wall Sit</div>
+            <div class="ex-sets">20-25seg</div>
+            <div class="ex-pause">(usar carga se possivel)</div>
+            <div class="ex-rest">rest 30-60seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/AytlFza6OQg" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">Goblet Cyclist Squats</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">*3 seg pause</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/lCU_xiS4jJM?feature=share" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Leg Extensions</div>
+            <div class="ex-sets">3-4x 15-18</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://youtube.com/shorts/E0DkBf_s_jY?feature=share" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Unilateral Poliquin Squats</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+      </div>
+      <div class="obs-box">
+        <div class="obs-title">OBSERVAÇÕES DO MESO CICLO:</div>
+        <p>Trabalhar com o método "PAUSE". O movimento principal do dia terá a regra de PAUSE na fase essencial do movimento;</p><p>A quantidade de seg em PAUSE e a quantidade de reps variarão de semana a semana;</p>
+      </div>
+    </section>
+    <section class="week-section" id="week-A3">
+      <div class="week-hero">
+        <div class="week-label">SEMANA</div>
+        <div class="week-title">A3</div>
+      </div>
+      <div class="days-list">
+        
+    <div class="day-card" data-day="A3-A">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">A</div>
+        <div class="day-info">
+          <div class="day-title">TREINO A (SUP/POS)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/MtCcWm27lGE" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Doorway Lat Stretch</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/euKIKmYKDhk" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Prone W</div><div class="ex-sets">2x 8-10</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/5PHQNv68gNE" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Pull Down</div>
+            <div class="ex-sets">3-4x 10-12</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=H7saT5WoTPY&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=51" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Bent Over Row</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[SEM PAUSA]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é uma semana de "deload", para permitir nosso corpo se adaptar aos ganhos das semanas anteriores)</div></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/eLBelPBnqdc" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">DB unilateral crossbody row</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=NjFfrS_w2wk&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=70" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">BB skull crushers</div>
+            <div class="ex-sets">3-4x 10-12</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A3-B">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">B</div>
+        <div class="day-info">
+          <div class="day-title">TREINO B (INFERIOR/POS)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GQQeqBRZLy4" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Prone Lying Lumbar Rotations</div><div class="ex-sets">2x 4-6/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/watch?v=_dqJu7xJmxw&list=PLC_pE183fpA1B9K7SYc3r2h_0ldwIEC9o&index=12" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Squat to Stand</div><div class="ex-sets">2x 6-8</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/qs6oumI3ypQ" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Lateral Walk</div>
+            <div class="ex-sets">3-4x 12-15 passos/lado</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=nnAGX-q_h1E&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=60" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Back Rack Reverse Lunges</div>
+            <div class="ex-sets">3-4x 4-6/lado</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/xDZc_WzzCDo" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Good mornings</div>
+            <div class="ex-sets">3-4x 10-12</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=G-ceDp23BUs&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=44" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Bulgarian Squats</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            <div class="ex-pause">[SEM PAUSA]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é uma semana de "deload", para permitir nosso corpo se adaptar aos ganhos das semanas anteriores)</div></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A3-C">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">C</div>
+        <div class="day-info">
+          <div class="day-title">TREINO C (OMBROS/CORE)</div>
+          <div class="day-count">7 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GfzCjmrWsgw" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Foam Roller Thoracic Extensions</div><div class="ex-sets">2x 8-10/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/KTqdGbOwrsQ" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Shoulder Swimmer</div><div class="ex-sets">2x 10-12</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/BzU1PSxXQMk" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">DB Front + Lateral Raises</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            <div class="ex-pause">(Obs: 1 front +1 lateral: 1 rep)</div>
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/jyorsBafiQ0" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">Rower Sit Ups</div>
+            <div class="ex-sets">3-4x 12-15</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=xZmlz0Q8Uug&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=38" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Seated BB Shoulder Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[SEM PAUSA]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é uma semana de "deload", para permitir nosso corpo se adaptar aos ganhos das semanas anteriores)</div></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/x_rUKF5qx48" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Half Kneeling Unilateral KB Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/Pv7DeTMVRmQ" target="_blank">
+          <div class="ex-num">7</div>
+          <div class="ex-info">
+            <div class="ex-name">Plank Reach</div>
+            <div class="ex-sets">3-4x 12-16 (6-8/lado)</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A3-D">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">D</div>
+        <div class="day-info">
+          <div class="day-title">TREINO D (SUP/ANT)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://youtube.com/shorts/cTA173_zRdw?feature=share" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Open Book Arm Circles</div><div class="ex-sets">2x 8-10/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/ZE_t58SMvfk" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Scapula Push Ups</div><div class="ex-sets">2x 10-12</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/watch?v=lj6m72_-yJY&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=65" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">DB chest flyes</div>
+            <div class="ex-sets">3-4x 10-12</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=loflonAQ8F4&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=58" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Bench Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[SEM PAUSA]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é uma semana de "deload", para permitir nosso corpo se adaptar aos ganhos das semanas anteriores)</div></div><div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/TgSjxfrcZbc?feature=share" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Unilateral DB Bench Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://youtube.com/shorts/n0j9ZNwiOs0?feature=share" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Biceps Curls</div>
+            <div class="ex-sets">3-4x 12-15</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A3-E">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">E</div>
+        <div class="day-info">
+          <div class="day-title">TREINO E (INF/ANT)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GdxwHYUZuMI" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Heel Clicks</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/Iq_Na-zK1aM" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Dragon Motion</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/s1pmNlId654?feature=share" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Wall Sit</div>
+            <div class="ex-sets">15-20seg</div>
+            <div class="ex-pause">(usar carga se possivel)</div>
+            <div class="ex-rest">rest 30-60seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/AytlFza6OQg" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">Goblet Cyclist Squats</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[SEM PAUSA]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é uma semana de "deload", para permitir nosso corpo se adaptar aos ganhos das semanas anteriores)</div></div><div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/lCU_xiS4jJM?feature=share" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Leg Extensions</div>
+            <div class="ex-sets">3-4x 12-15</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://youtube.com/shorts/E0DkBf_s_jY?feature=share" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Unilateral Poliquin Squats</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+      </div>
+      <div class="obs-box">
+        <div class="obs-title">OBSERVAÇÕES DA SEMANA DE MANUTENÇÃO:</div>
+        <p>Essa não será uma semana de evolução/progressão de cargas/reps, pois o objetivo é consolidar os ganhos que tivemos nas primeiras 4 semanas de treino (A1/B1/A2/B2);</p><p>Trabalhe com cargas menores em relação as semanas anteriores e permita que seu corpo se recupere!</p>
+      </div>
+    </section>
+    <section class="week-section" id="week-A4">
+      <div class="week-hero">
+        <div class="week-label">SEMANA</div>
+        <div class="week-title">A4</div>
+      </div>
+      <div class="days-list">
+        
+    <div class="day-card" data-day="A4-A">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">A</div>
+        <div class="day-info">
+          <div class="day-title">TREINO A (SUP/POS)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/MtCcWm27lGE" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Doorway Lat Stretch</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/euKIKmYKDhk" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Prone W</div><div class="ex-sets">2x 8-10</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/5PHQNv68gNE" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Pull Down</div>
+            <div class="ex-sets">3-4x 10-12</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=H7saT5WoTPY&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=51" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Bent Over Row</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[*2 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A2)</div></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/eLBelPBnqdc" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">DB unilateral crossbody row</div>
+            <div class="ex-sets">3-4x 8-10 reps/lado</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=NjFfrS_w2wk&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=70" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">BB skull crushers</div>
+            <div class="ex-sets">3-4x 15-18</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A4-B">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">B</div>
+        <div class="day-info">
+          <div class="day-title">TREINO B (INFERIOR/POS)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GQQeqBRZLy4" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Prone Lying Lumbar Rotations</div><div class="ex-sets">2x 4-6/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/watch?v=_dqJu7xJmxw&list=PLC_pE183fpA1B9K7SYc3r2h_0ldwIEC9o&index=12" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Squat to Stand</div><div class="ex-sets">2x 6-8</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/qs6oumI3ypQ" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Lateral Walk</div>
+            <div class="ex-sets">3-4x 18-20 passos/lado</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=nnAGX-q_h1E&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=60" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Back Rack Reverse Lunges</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/xDZc_WzzCDo" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Good mornings</div>
+            <div class="ex-sets">3-4x 14-16</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=G-ceDp23BUs&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=44" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Bulgarian Squats</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            <div class="ex-pause">[*2 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A2)</div></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A4-C">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">C</div>
+        <div class="day-info">
+          <div class="day-title">TREINO C (OMBROS/CORE)</div>
+          <div class="day-count">7 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GfzCjmrWsgw" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Foam Roller Thoracic Extensions</div><div class="ex-sets">2x 8-10/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/KTqdGbOwrsQ" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Shoulder Swimmer</div><div class="ex-sets">2x 10-12</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/BzU1PSxXQMk" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">DB Front + Lateral Raises</div>
+            <div class="ex-sets">3-4x 8-10/lado</div>
+            <div class="ex-pause">(Obs: 1 front +1 lateral: 1 rep)</div>
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/jyorsBafiQ0" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">Rower Sit Ups</div>
+            <div class="ex-sets">3-4x 18-20</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=xZmlz0Q8Uug&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=38" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Seated BB Shoulder Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[*2 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A2)</div></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/x_rUKF5qx48" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Half Kneeling Unilateral KB Press</div>
+            <div class="ex-sets">3-4x 8-10</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/Pv7DeTMVRmQ" target="_blank">
+          <div class="ex-num">7</div>
+          <div class="ex-info">
+            <div class="ex-name">Plank Reach</div>
+            <div class="ex-sets">3-4x 20-24 (10-12/lado)</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A4-D">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">D</div>
+        <div class="day-info">
+          <div class="day-title">TREINO D (SUP/ANT)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://youtube.com/shorts/cTA173_zRdw?feature=share" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Open Book Arm Circles</div><div class="ex-sets">2x 8-10/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/ZE_t58SMvfk" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Scapula Push Ups</div><div class="ex-sets">2x 10-12</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/watch?v=lj6m72_-yJY&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=65" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">DB chest flyes</div>
+            <div class="ex-sets">3-4x 14-16</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=loflonAQ8F4&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=58" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Bench Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[*2 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A2)</div></div><div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/TgSjxfrcZbc?feature=share" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Unilateral DB Bench Press</div>
+            <div class="ex-sets">3-4x 8-10/lado</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://youtube.com/shorts/n0j9ZNwiOs0?feature=share" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Biceps Curls</div>
+            <div class="ex-sets">3-4x 18-20</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A4-E">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">E</div>
+        <div class="day-info">
+          <div class="day-title">TREINO E (INF/ANT)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GdxwHYUZuMI" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Heel Clicks</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/Iq_Na-zK1aM" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Dragon Motion</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/s1pmNlId654?feature=share" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Wall Sit</div>
+            <div class="ex-sets">25-30seg</div>
+            <div class="ex-pause">(usar carga se possivel)</div>
+            <div class="ex-rest">rest 30-60seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/AytlFza6OQg" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">Goblet Cyclist Squats</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[*2 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A2)</div></div><div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/lCU_xiS4jJM?feature=share" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Leg Extensions</div>
+            <div class="ex-sets">3-4x 18-20</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://youtube.com/shorts/E0DkBf_s_jY?feature=share" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Unilateral Poliquin Squats</div>
+            <div class="ex-sets">3-4x 8-10/lado</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+      </div>
+      <div class="obs-box">
+        <div class="obs-title">OBSERVAÇÕES DO MESO CICLO:</div>
+        <p>Trabalhar com o método "PAUSE". O movimento principal do dia terá a regra de PAUSE na fase essencial do movimento;</p><p>A quatidade de seg em PAUSE e a quantidade de reps variarão de semana a semana;</p>
+      </div>
+    </section>
+    <section class="week-section" id="week-A5">
+      <div class="week-hero">
+        <div class="week-label">SEMANA</div>
+        <div class="week-title">A5</div>
+      </div>
+      <div class="days-list">
+        
+    <div class="day-card" data-day="A5-A">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">A</div>
+        <div class="day-info">
+          <div class="day-title">TREINO A (SUP/POS)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/MtCcWm27lGE" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Doorway Lat Stretch</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/euKIKmYKDhk" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Prone W</div><div class="ex-sets">2x 8-10</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/5PHQNv68gNE" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Pull Down</div>
+            <div class="ex-sets">3-4x 16-18</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=H7saT5WoTPY&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=51" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Bent Over Row</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[*1 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A4)</div></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/eLBelPBnqdc" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">DB unilateral crossbody row</div>
+            <div class="ex-sets">3-4x 8-10 reps/lado</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=NjFfrS_w2wk&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=70" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">BB skull crushers</div>
+            <div class="ex-sets">3-4x 18-20</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A5-B">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">B</div>
+        <div class="day-info">
+          <div class="day-title">TREINO B (INFERIOR/POS)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GQQeqBRZLy4" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Prone Lying Lumbar Rotations</div><div class="ex-sets">2x 4-6/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/watch?v=_dqJu7xJmxw&list=PLC_pE183fpA1B9K7SYc3r2h_0ldwIEC9o&index=12" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Squat to Stand</div><div class="ex-sets">2x 6-8</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/qs6oumI3ypQ" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Lateral Walk</div>
+            <div class="ex-sets">3-4x 20-24 passos/lado</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=nnAGX-q_h1E&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=60" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Back Rack Reverse Lunges</div>
+            <div class="ex-sets">3-4x 6-8 reps/lado</div>
+            <div class="ex-pause">(progredir carga em relação a semana A4)</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/xDZc_WzzCDo" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Good mornings</div>
+            <div class="ex-sets">3-4x 16-18</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=G-ceDp23BUs&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=44" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Bulgarian Squats</div>
+            <div class="ex-sets">3-4x 6-8/lado</div>
+            <div class="ex-pause">[*1 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A4)</div></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A5-C">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">C</div>
+        <div class="day-info">
+          <div class="day-title">TREINO C (OMBROS/CORE)</div>
+          <div class="day-count">7 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GfzCjmrWsgw" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Foam Roller Thoracic Extensions</div><div class="ex-sets">2x 8-10/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/KTqdGbOwrsQ" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Shoulder Swimmer</div><div class="ex-sets">2x 10-12</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/BzU1PSxXQMk" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">DB Front + Lateral Raises</div>
+            <div class="ex-sets">3-4x 8-10/lado</div>
+            <div class="ex-pause">(Obs: 1 front +1 lateral: 1 rep)</div>
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/jyorsBafiQ0" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">Rower Sit Ups</div>
+            <div class="ex-sets">3-4x 20-24</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=xZmlz0Q8Uug&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=38" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Seated BB Shoulder Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[*1 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A4)</div></div><div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/shorts/x_rUKF5qx48" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Half Kneeling Unilateral KB Press</div>
+            <div class="ex-sets">3-4x 8-10</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/Pv7DeTMVRmQ" target="_blank">
+          <div class="ex-num">7</div>
+          <div class="ex-info">
+            <div class="ex-name">Plank Reach</div>
+            <div class="ex-sets">3-4x 20-24 (10-12/lado)</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A4)</div></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A5-D">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">D</div>
+        <div class="day-info">
+          <div class="day-title">TREINO D (SUP/ANT)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://youtube.com/shorts/cTA173_zRdw?feature=share" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Open Book Arm Circles</div><div class="ex-sets">2x 8-10/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/ZE_t58SMvfk" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Scapula Push Ups</div><div class="ex-sets">2x 10-12</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://www.youtube.com/watch?v=lj6m72_-yJY&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=65" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">DB chest flyes</div>
+            <div class="ex-sets">3-4x 16-18</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/watch?v=loflonAQ8F4&list=PLC_pE183fpA0PSl16oqHs3y0B_wnhWKTE&index=58" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">BB Bench Press</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[*1 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A4)</div></div><div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/TgSjxfrcZbc?feature=share" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Unilateral DB Bench Press</div>
+            <div class="ex-sets">3-4x 8-10/lado</div>
+            <div class="ex-pause">(progredir carga em relação a semana A4)</div>
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://youtube.com/shorts/n0j9ZNwiOs0?feature=share" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Biceps Curls</div>
+            <div class="ex-sets">3-4x 20-24</div>
+            
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+    <div class="day-card" data-day="A5-E">
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-badge">E</div>
+        <div class="day-info">
+          <div class="day-title">TREINO E (INF/ANT)</div>
+          <div class="day-count">6 exercicios</div>
+        </div>
+        <div class="chevron">&rsaquo;</div>
+      </div>
+      <div class="day-body">
+        <div class="section-label">MOBILIDADE</div>
+        <a class="ex-row mob" href="https://www.youtube.com/shorts/GdxwHYUZuMI" target="_blank">
+      <div class="ex-num">1</div>
+      <div class="ex-info"><div class="ex-name">Heel Clicks</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a><a class="ex-row mob" href="https://www.youtube.com/shorts/Iq_Na-zK1aM" target="_blank">
+      <div class="ex-num">2</div>
+      <div class="ex-info"><div class="ex-name">Dragon Motion</div><div class="ex-sets">2x 6-8/lado</div></div>
+      <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+    </a>
+        <div class="section-label pump-label">STRONG PUMP</div>
+        <div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/s1pmNlId654?feature=share" target="_blank">
+          <div class="ex-num">3</div>
+          <div class="ex-info">
+            <div class="ex-name">Wall Sit</div>
+            <div class="ex-sets">25-30seg</div>
+            <div class="ex-pause">(usar carga se possivel)</div>
+            <div class="ex-rest">rest 30-60seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://www.youtube.com/shorts/AytlFza6OQg" target="_blank">
+          <div class="ex-num">4</div>
+          <div class="ex-info">
+            <div class="ex-name">Goblet Cyclist Squats</div>
+            <div class="ex-sets">3-4x 6-8</div>
+            <div class="ex-pause">[*1 seg pause]</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><div class="block-note">(objetivo é usar uma carga um pouco mais pesada em relação a semana A4)</div></div><div class="pump-block"><a class="ex-row pump" href="https://youtube.com/shorts/lCU_xiS4jJM?feature=share" target="_blank">
+          <div class="ex-num">5</div>
+          <div class="ex-info">
+            <div class="ex-name">Banded Leg Extensions</div>
+            <div class="ex-sets">3-4x 20-24</div>
+            
+            <div class="ex-rest">rest 30seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a><a class="ex-row pump" href="https://youtube.com/shorts/E0DkBf_s_jY?feature=share" target="_blank">
+          <div class="ex-num">6</div>
+          <div class="ex-info">
+            <div class="ex-name">Unilateral Poliquin Squats</div>
+            <div class="ex-sets">3-4x 8-10/lado</div>
+            <div class="ex-pause">(progredir carga em relação a semana A4)</div>
+            <div class="ex-rest">rest 60-90seg</div>
+          </div>
+          <div class="yt-btn"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0f12" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        </a></div>
+      </div>
+    </div>
+      </div>
+      <div class="obs-box">
+        <div class="obs-title">OBSERVAÇÕES DO MESO CICLO:</div>
+        <p>Trabalhar com o método "PAUSE". O movimento principal do dia terá a regra de PAUSE na fase essencial do movimento;</p><p>A quatidade de seg em PAUSE e a quantidade de reps variarão de semana a semana;</p>
+      </div>
+    </section>
+
+<div class="footer-brand">GM TRAINING</div>
+
+<script>
+  function toggleDay(header) {
+    if (event && event.target.closest('a')) return;
+    header.parentElement.classList.toggle('open');
+  }
+
+  function showWeek(week) {
+    document.querySelectorAll('.week-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('week-' + week).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('.nav-btn[data-week="' + week + '"]').classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  // Activate first week on load
+  showWeek('A1');
+</script>
+</body>
+</html>
